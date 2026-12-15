@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BOTTLE_VOLUME_ML, calcBottleCount } from '../src/data/spirits.ts';
 import { FIXED_DT } from '../src/data/substances.ts';
 import { BreweryEngine } from '../src/sim/engine.ts';
 import { getTotalLiquidMass } from '../src/sim/thermodynamics.ts';
@@ -177,5 +178,19 @@ describe('Craft Brewery Sandbox — Pure Physics & MVP Scenarios', () => {
     const result = engine.bottle('bottler');
     expect(result.name).toBe('공업용 독주');
     expect(result.metrics.toxicity).toBeGreaterThanOrEqual(35);
+  });
+
+  it('calculates standard bottle count using 1 bottle = 50mL', () => {
+    expect(BOTTLE_VOLUME_ML).toBe(50);
+    expect(calcBottleCount(0)).toBe(0);
+    expect(calcBottleCount(49)).toBe(0);
+    expect(calcBottleCount(50)).toBe(1);
+    expect(calcBottleCount(155)).toBe(3);
+
+    const engine = new BreweryEngine();
+    engine.addIngredients();
+    const result = engine.bottle('fermenter');
+    expect(result.bottleCount).toBe(Math.floor(result.volumeMl / BOTTLE_VOLUME_ML));
+    expect(result.bottleCount).toBeGreaterThanOrEqual(8);
   });
 });

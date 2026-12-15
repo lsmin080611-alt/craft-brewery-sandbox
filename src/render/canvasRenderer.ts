@@ -1,25 +1,11 @@
-import { calculateMetrics } from '../data/spirits.ts';
+import { calculateMetrics, evaluateSpirit } from '../data/spirits.ts';
 import { getTotalLiquidMass } from '../sim/thermodynamics.ts';
 import type { SimState } from '../sim/types.ts';
 import { ParticleSystem } from './particles.ts';
+import { drawProcessGuide, drawThermometer } from './stageHud.ts';
 
 const VIRTUAL_W = 1200;
 const VIRTUAL_H = 675;
-
-interface TempZone {
-  label: string;
-  color: string;
-  min: number;
-  max: number;
-}
-
-const TEMP_ZONES: TempZone[] = [
-  { label: '얼음', color: '#3b82f6', min: 0, max: 12 },
-  { label: '효모', color: '#22c55e', min: 12, max: 32 },
-  { label: '독가스', color: '#a855f7', min: 60, max: 74 },
-  { label: '술', color: '#f97316', min: 75, max: 85 },
-  { label: '타는 구간', color: '#ef4444', min: 85, max: 120 },
-];
 
 export class CanvasRenderer {
   private canvas: HTMLCanvasElement;
@@ -102,11 +88,11 @@ export class CanvasRenderer {
     this.drawPipesAndValve(ctx, state);
     this.drawFermenter(ctx, state);
     this.drawStillAndStove(ctx, state);
-    this.drawThermometer(ctx, state.nodes.still.temperature);
+    drawThermometer(ctx, state.nodes.still.temperature);
     this.drawCondenser(ctx, state);
     this.drawBottler(ctx, state);
     this.particles.draw(ctx);
-    this.drawEmptyHint(ctx, state);
+    drawProcessGuide(ctx, state);
 
     ctx.restore();
   }
@@ -215,6 +201,30 @@ export class CanvasRenderer {
 
     ctx.fillStyle = '#e2e8f0';
     ctx.fillText(`${ferm.temperature.toFixed(1)}°C | ${Math.round(mass)}g`, 180, 290);
+
+    if (mass >= 1) {
+      const estimatedUsedSugar = (ferm.liquid.ethanol + ferm.liquid.acidity / 1.15) / 0.52;
+      const totalSugar = ferm.liquid.flavor + estimatedUsedSugar;
+      const progressPct =
+        totalSugar > 0.1 ? Math.min(100, Math.round((estimatedUsedSugar / totalSugar) * 100)) : 0;
+
+      ctx.font = '12px monospace';
+      if (ferm.lidOpen && ferm.liquid.acidity >= 1) {
+        ctx.fillStyle = '#fde047';
+        ctx.fillText(
+          `산도 ${ferm.liquid.acidity.toFixed(1)}g | EtOH ${ferm.liquid.ethanol.toFixed(1)}g`,
+          180,
+          310
+        );
+      } else {
+        ctx.fillStyle = '#bbf7d0';
+        ctx.fillText(
+          `발효 ${progressPct}% | EtOH ${ferm.liquid.ethanol.toFixed(1)}g`,
+          180,
+          310
+        );
+      }
+    }
   }
 
   private drawStillAndStove(ctx: CanvasRenderingContext2D, state: SimState): void {
@@ -286,51 +296,21 @@ export class CanvasRenderer {
     ctx.fillStyle = '#fef3c7';
     ctx.fillText(`${still.temperature.toFixed(1)}°C | ${Math.round(mass)}g`, 480, 314);
 
+    if (mass >= 1) {
+      ctx.font = '11px monospace';
+      ctx.fillStyle = still.liquid.methanol >= 0.4 ? '#86efac' : '#fde68a';
+      ctx.fillText(
+        `MeOH ${still.liquid.methanol.toFixed(1)}g | EtOH ${still.liquid.ethanol.toFixed(1)}g`,
+        480,
+        338
+      );
+    }
+
     const heatNames = ['꺼짐', '약불', '강불'];
     const heatIdx = still.heatLevel ?? 0;
+    ctx.font = '14px monospace';
     ctx.fillStyle = heatIdx === 2 ? '#fca5a5' : heatIdx === 1 ? '#fdba74' : '#94a3b8';
     ctx.fillText(`화력: ${heatNames[heatIdx]}`, 480, 565);
-  }
-
-  private drawThermometer(ctx: CanvasRenderingContext2D, temp: number): void {
-    const x = 588;
-    const y = 240;
-    const w = 24;
-    const h = 220;
-
-    // Frame
-    ctx.fillStyle = '#1e1b18';
-    ctx.strokeStyle = '#a88463';
-    ctx.lineWidth = 2;
-    this.roundRect(ctx, x - 4, y - 4, w + 8, h + 8, 8);
-    ctx.fill();
-    ctx.stroke();
-
-    // 5 color bands from top (hot) to bottom (cold)
-    const segH = h / TEMP_ZONES.length;
-    const reversed = [...TEMP_ZONES].reverse();
-    reversed.forEach((zone, idx) => {
-      const sy = y + idx * segH;
-      ctx.fillStyle = zone.color;
-      ctx.fillRect(x, sy, w, segH);
-
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = '11px sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(zone.label, x + w + 8, sy + segH / 2 + 4);
-    });
-
-    // Temperature pointer mapped 0..120°C -> bottom..top
-    const clamped = Math.max(0, Math.min(120, temp));
-    const py = y + h - (clamped / 120) * h;
-
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(x - 10, py - 6);
-    ctx.lineTo(x, py);
-    ctx.lineTo(x - 10, py + 6);
-    ctx.closePath();
-    ctx.fill();
   }
 
   private drawPipesAndValve(ctx: CanvasRenderingContext2D, state: SimState): void {
@@ -512,6 +492,8 @@ export class CanvasRenderer {
       ctx.fill();
     }
 
+    const preview = evaluateSpirit(bottler.liquid);
+
     ctx.fillStyle = '#f5e6d3';
     ctx.font = 'bold 18px sans-serif';
     ctx.textAlign = 'center';
@@ -519,28 +501,21 @@ export class CanvasRenderer {
 
     ctx.font = '14px monospace';
     ctx.fillStyle = '#fde68a';
-    ctx.fillText(`${Math.round(mass)} mL`, 1030, 568);
-  }
+    ctx.fillText(`${Math.round(mass)} mL (${preview.bottleCount}병)`, 1030, 568);
 
-  private drawEmptyHint(ctx: CanvasRenderingContext2D, state: SimState): void {
-    const fermMass = getTotalLiquidMass(state.nodes.fermenter.liquid);
-    const stillMass = getTotalLiquidMass(state.nodes.still.liquid);
-    const bottlerMass = getTotalLiquidMass(state.nodes.bottler.liquid);
+    if (mass >= 5) {
+      let previewColor = '#e2e8f0';
+      if (preview.category === 'toxic') previewColor = '#86efac';
+      else if (preview.category === 'smoky') previewColor = '#fca5a5';
+      else if (preview.category === 'spirit') previewColor = '#fde68a';
 
-    if (fermMass < 1 && stillMass < 1 && bottlerMass < 1) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(20, 14, 10, 0.82)';
-      ctx.strokeStyle = '#d98a4e';
-      ctx.lineWidth = 2;
-      this.roundRect(ctx, 350, 42, 500, 44, 22);
-      ctx.fill();
-      ctx.stroke();
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillStyle = previewColor;
+      ctx.fillText(`예상: ${preview.name}`, 1030, 592);
 
-      ctx.fillStyle = '#fde68a';
-      ctx.font = 'bold 16px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText("아래 '원료 투입' 버튼을 눌러 양조를 시작하세요!", 600, 70);
-      ctx.restore();
+      ctx.font = '12px monospace';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(`ABV ${preview.metrics.abv.toFixed(1)}%`, 1030, 612);
     }
   }
 

@@ -1,3 +1,4 @@
+import { calcBottleCount } from '../data/spirits.ts';
 import type { BreweryEngine } from '../sim/engine.ts';
 import { getTotalLiquidMass } from '../sim/thermodynamics.ts';
 import type { DiverterTarget, HeatLevel, SimState } from '../sim/types.ts';
@@ -164,7 +165,19 @@ export class ControlsUI {
     });
 
     const bottlerMass = getTotalLiquidMass(state.nodes.bottler.liquid);
+    const stillBottles = calcBottleCount(bottlerMass);
+    const fermBottles = calcBottleCount(fermMass);
+
     this.bottleStillBtn.disabled = bottlerMass < 5;
+    this.bottleStillBtn.textContent =
+      bottlerMass >= 5
+        ? `증류액 병입 (${stillBottles > 0 ? `${stillBottles}병` : `${Math.round(bottlerMass)}mL`})`
+        : '증류액 병입';
+
     this.bottleFermBtn.disabled = fermMass < 5;
+    this.bottleFermBtn.textContent =
+      fermMass >= 5
+        ? `발효조 병입 (${fermBottles > 0 ? `${fermBottles}병` : `${Math.round(fermMass)}mL`})`
+        : '발효조 병입';
   }
 }

@@ -34,9 +34,16 @@ export class ResultModal {
       )
       .join('');
 
+    const badgeText =
+      result.category === 'empty'
+        ? `${result.volumeMl} mL`
+        : result.bottleCount > 0
+          ? `${result.volumeMl} mL · ${result.bottleCount}병 병입 완료`
+          : `${result.volumeMl} mL · 시음용 병입 완료`;
+
     this.root.innerHTML = `
       <div class="modal-card" role="dialog" aria-modal="true">
-        <div class="modal-badge">${result.volumeMl} mL 병입 완료</div>
+        <div class="modal-badge">${badgeText}</div>
         <h2 class="modal-title">${result.name}</h2>
         <p class="modal-comment">"${result.comment}"</p>
         <div class="metrics-list">${barsHtml}</div>
