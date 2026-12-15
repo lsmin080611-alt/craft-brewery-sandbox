@@ -174,6 +174,19 @@ export class CanvasRenderer {
       ctx.fillStyle = liqColor;
       this.roundRect(ctx, 102, liqY, 156, liqH, 8);
       ctx.fill();
+
+      // Active fermentation foam/krausen layer
+      if (state.telemetry.co2Rate > 0.02) {
+        ctx.fillStyle = 'rgba(255, 247, 224, 0.55)';
+        for (let i = 0; i < 8; i++) {
+          const fx = 113 + i * 19;
+          const fy = liqY + 3 + Math.sin(state.timeSec * 4 + i) * 2;
+          const fr = 8 + (i % 3) * 2;
+          ctx.beginPath();
+          ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
     }
 
     // Hinged lid
@@ -199,8 +212,17 @@ export class CanvasRenderer {
     ctx.fillStyle = ferm.lidOpen ? '#fbbf24' : '#86efac';
     ctx.fillText(ferm.lidOpen ? '뚜껑: 열림 (산화 중)' : '뚜껑: 닫힘 (발효)', 180, 524);
 
+    // Translucent HUD card inside upper fermenter
+    ctx.fillStyle = 'rgba(15, 11, 9, 0.78)';
+    ctx.strokeStyle = 'rgba(199, 146, 99, 0.45)';
+    ctx.lineWidth = 1.5;
+    this.roundRect(ctx, 104, 264, 152, 62, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = '13px monospace';
     ctx.fillStyle = '#e2e8f0';
-    ctx.fillText(`${ferm.temperature.toFixed(1)}°C | ${Math.round(mass)}g`, 180, 290);
+    ctx.fillText(`${ferm.temperature.toFixed(1)}°C | ${Math.round(mass)}g`, 180, 282);
 
     if (mass >= 1) {
       const estimatedUsedSugar = (ferm.liquid.ethanol + ferm.liquid.acidity / 1.15) / 0.52;
@@ -208,21 +230,30 @@ export class CanvasRenderer {
       const progressPct =
         totalSugar > 0.1 ? Math.min(100, Math.round((estimatedUsedSugar / totalSugar) * 100)) : 0;
 
-      ctx.font = '12px monospace';
-      if (ferm.lidOpen && ferm.liquid.acidity >= 1) {
+      const isOxidizing = Boolean(ferm.lidOpen && ferm.liquid.acidity >= 1);
+      const isDone = !isOxidizing && progressPct >= 85;
+
+      ctx.font = 'bold 11px monospace';
+      if (isOxidizing) {
         ctx.fillStyle = '#fde047';
-        ctx.fillText(
-          `산도 ${ferm.liquid.acidity.toFixed(1)}g | EtOH ${ferm.liquid.ethanol.toFixed(1)}g`,
-          180,
-          310
-        );
+        ctx.fillText(`산화 중 · 산도 ${ferm.liquid.acidity.toFixed(1)}g`, 180, 300);
+      } else if (isDone) {
+        ctx.fillStyle = '#4ade80';
+        ctx.fillText(`발효 완료! (${progressPct}%)`, 180, 300);
       } else {
         ctx.fillStyle = '#bbf7d0';
-        ctx.fillText(
-          `발효 ${progressPct}% | EtOH ${ferm.liquid.ethanol.toFixed(1)}g`,
-          180,
-          310
-        );
+        ctx.fillText(`발효 중 ${progressPct}% · EtOH ${ferm.liquid.ethanol.toFixed(1)}g`, 180, 300);
+      }
+
+      // Progress bar
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      this.roundRect(ctx, 114, 310, 132, 8, 4);
+      ctx.fill();
+
+      if (progressPct > 0) {
+        ctx.fillStyle = isDone ? '#22c55e' : isOxidizing ? '#eab308' : '#38bdf8';
+        this.roundRect(ctx, 114, 310, Math.max(4, (132 * progressPct) / 100), 8, 4);
+        ctx.fill();
       }
     }
   }

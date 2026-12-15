@@ -21,7 +21,7 @@ export function stepFermentationAndOxidation(
   if (t >= 12 && t <= 32 && node.liquid.yeast > 0.01 && node.liquid.flavor > 0.01 && node.liquid.water > 10) {
     const yeastFactor = Math.min(1.5, node.liquid.yeast / 5);
     const sugarFactor = node.liquid.flavor / (node.liquid.flavor + 20);
-    const baseRate = 0.55 * yeastFactor * sugarFactor; // g flavor / s
+    const baseRate = 1.4 * yeastFactor * sugarFactor; // g flavor / s
 
     const tempFactor =
       t < 25
@@ -31,7 +31,7 @@ export function stepFermentationAndOxidation(
     const consumedFlavor = Math.min(node.liquid.flavor, baseRate * tempFactor * dt);
 
     let ethanolFrac = 0.52;
-    let methanolFrac = 0.022;
+    let methanolFrac = 0.028;
     let acidFrac = 0.005;
 
     if (t >= 25) {
@@ -50,7 +50,7 @@ export function stepFermentationAndOxidation(
     co2Mass = consumedFlavor * co2Frac;
 
     // Exothermic fermentation heat: dT = dQ / C
-    const fermHeatDQ = consumedFlavor * 180;
+    const fermHeatDQ = consumedFlavor * 45;
     const c = getHeatCapacity(node);
     node.temperature += fermHeatDQ / c;
   }

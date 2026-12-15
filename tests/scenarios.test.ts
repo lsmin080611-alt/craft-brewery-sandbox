@@ -193,4 +193,41 @@ describe('Craft Brewery Sandbox — Pure Physics & MVP Scenarios', () => {
     expect(result.bottleCount).toBe(Math.floor(result.volumeMl / BOTTLE_VOLUME_ML));
     expect(result.bottleCount).toBeGreaterThanOrEqual(8);
   });
+
+  it('produces >= 1 bottle (50mL+) of 수제 증류주 before reaching 85°C after 60s fermentation', () => {
+    const engine = new BreweryEngine();
+    engine.addIngredients();
+    stepSeconds(engine, 60);
+
+    engine.setTransferValve(true);
+    stepSeconds(engine, 15);
+    engine.setTransferValve(false);
+
+    engine.setDiverter('vent');
+    engine.setHeatLevel(1);
+
+    for (let i = 0; i < 600; i++) {
+      engine.stepFixed(FIXED_DT);
+      const still = engine.getState().nodes.still;
+      if (still.temperature >= 75 && still.liquid.methanol < 0.4) {
+        break;
+      }
+    }
+
+    engine.setDiverter('condenser');
+    for (let i = 0; i < 400; i++) {
+      engine.stepFixed(FIXED_DT);
+      const state = engine.getState();
+      if (state.nodes.still.temperature >= 84.5 || state.nodes.still.liquid.ethanol < 0.1) {
+        break;
+      }
+    }
+
+    expect(engine.getState().nodes.still.temperature).toBeLessThan(85);
+    const result = engine.bottle('bottler');
+    expect(result.name).toBe('수제 증류주');
+    expect(result.bottleCount).toBeGreaterThanOrEqual(1);
+    expect(result.metrics.abv).toBeGreaterThanOrEqual(50);
+    expect(result.metrics.abv).toBeLessThanOrEqual(65);
+  });
 });

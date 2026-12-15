@@ -53,7 +53,7 @@ export class ParticleSystem {
     if (!state.paused) {
       // 1. CO2 bubbles in fermenter
       if (state.telemetry.co2Rate > 0.01) {
-        this.spawnAccum.bubble += Math.min(18, 4 + state.telemetry.co2Rate * 25) * stepDt;
+        this.spawnAccum.bubble += Math.min(28, 7 + state.telemetry.co2Rate * 32) * stepDt;
         while (this.spawnAccum.bubble >= 1) {
           this.spawnAccum.bubble -= 1;
           this.spawn({
@@ -62,7 +62,7 @@ export class ParticleSystem {
             y: 455 - Math.random() * 60,
             vx: (Math.random() - 0.5) * 10,
             vy: -38 - Math.random() * 25,
-            radius: 2 + Math.random() * 3,
+            radius: 2.5 + Math.random() * 3.5,
             life: 0,
             maxLife: 1.1 + Math.random() * 0.6,
           });
@@ -182,10 +182,12 @@ export class ParticleSystem {
 
       ctx.save();
       if (p.kind === 'bubble') {
-        ctx.strokeStyle = `rgba(255, 245, 220, ${alpha * 0.75})`;
-        ctx.lineWidth = 1.5;
+        ctx.fillStyle = `rgba(255, 248, 225, ${alpha * 0.32})`;
+        ctx.strokeStyle = `rgba(255, 250, 235, ${alpha * 0.9})`;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
         ctx.stroke();
       } else if (p.kind === 'flame') {
         ctx.fillStyle = t < 0.45 ? `rgba(255, 210, 80, ${alpha})` : `rgba(240, 90, 32, ${alpha})`;

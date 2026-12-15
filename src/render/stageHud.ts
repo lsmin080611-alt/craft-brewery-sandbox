@@ -185,6 +185,13 @@ function getGuideMessage(state: SimState): GuideMessage {
     };
   }
 
+  if (stillMass >= 5 && still.liquid.ethanol < 2 && still.liquid.methanol < 0.4 && bottlerMass < 25) {
+    return {
+      tone: 'warn',
+      text: '주의: 증류기에 에탄올이 부족합니다! 발효조에서 충분히 발효 후 이송하세요.',
+    };
+  }
+
   if (bottlerMass >= 25 && (stillMass < 5 || still.liquid.ethanol < 2)) {
     return {
       tone: 'success',

@@ -76,7 +76,7 @@ export function stepStillPhaseChange(
     const excessT = still.temperature - SCORCH_TEMP_THRESHOLD;
     const scorchVap = Math.min(
       still.liquid.scorch,
-      (still.liquid.scorch * 0.12 * excessT + 0.35 * excessT) * dt
+      (still.liquid.scorch * 0.022 * excessT + 0.06 * excessT) * dt
     );
     still.liquid.scorch -= scorchVap;
     vaporMass.scorch += scorchVap;
@@ -106,6 +106,13 @@ export function stepStillPhaseChange(
       still.liquid[key] -= boiled;
       still.temperature = clampTemp(still.temperature - (boiled * sub.latentHeat) / c);
       vaporMass[key] += boiled;
+
+      if (key === 'ethanol' && still.liquid.water > 0) {
+        const coWater = Math.min(still.liquid.water, boiled * 0.75);
+        still.liquid.water -= coWater;
+        vaporMass.water += coWater;
+        still.temperature = clampTemp(still.temperature - (coWater * 350) / c);
+      }
     }
   }
 
