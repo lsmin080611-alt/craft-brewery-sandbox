@@ -1,0 +1,48 @@
+# Craft Brewery Sandbox — 코드 아키텍처 & 컨텍스트 지도
+
+> **목적:** 새 대화 시작 시 이 파일 1개만 읽어 환경 제약·파일 구조·`SPEC.md` 목차·핵심 심볼·설계 결정을 파악하는 경량 지도. (**상한: 100줄 / 8KB**)
+
+## 1. 환경 & 핵심 제약
+- **런타임 / 플랫폼:** Node 26 + Vite 6 + Vitest / 모바일 가로(Landscape) PWA + GitHub Pages
+- **빌드 / 실행 / 검증:** `bash scripts/verify.sh` | `npm.cmd test` | `npm.cmd run build` | `npm.cmd run dev`
+- **핵심 제약:** Windows PowerShell에서는 `npm` 대신 `npm.cmd` 사용. `src/sim/`과 `src/data/`는 DOM/Canvas와 100% 분리.
+
+## 2. 디렉터리 & 모듈 구조
+- `src/main.ts` — 진입점, `requestAnimationFrame` 루프 및 엔진·렌더러·UI 연결
+- `src/data/substances.ts` — 4대 물질 물리 상수(물, 에탄올, 메탄올, 당분·풍미) 및 `FIXED_DT`
+- `src/data/spirits.ts` — 5대 지표 계산 및 N:M 주류 자동 명명·평가
+- `src/sim/types.ts` — `LiquidMix`, `VesselNode`, `VaporStream`, `SimState` 타입
+- `src/sim/thermodynamics.ts` — `dT = dQ / C` 열량 전달, 85°C 탄맛 열화, 끓는점 상변화·응축·이송
+- `src/sim/fermentation.ts` — 12~32°C 발효·발효열, 25°C 이상 고온 스트레스, 뚜껑 개방 산화(식초)
+- `src/sim/engine.ts` — `BreweryEngine` 고정 틱 루프 및 화덕·밸브·병입 제어
+- `src/render/canvasRenderer.ts`, `src/render/particles.ts` — 1층 벽돌 창고 2D 렌더링 및 기체·불꽃 파티클
+- `src/ui/controls.ts`, `src/ui/resultModal.ts`, `src/style.css` — 모바일 터치 컨트롤 및 병입 결과 모달
+- `tests/scenarios.test.ts` — 물리 법칙 및 MVP 완료 조건 3종 시나리오 자동 검증
+- `scripts/verify.sh` — 테스트·타입체크·빌드·불변식·문서 예산 일괄 검증
+
+## 3. `docs/SPEC.md` 섹션 인덱스 (부분 읽기용)
+*(위치 확인: `rg -n "^##" docs/SPEC.md`)*
+
+| 영역 | 섹션 태그 | 핵심 내용 |
+| :--- | :--- | :--- |
+| 개요·환경 | `§1` | 장르, 분위기, 모바일 가로 PWA, GitHub Pages |
+| 기술 스택 | `§2` | Core/Renderer/UI 분리 및 레시피 하드코딩 금지 원칙 |
+| 폴더 구조 | `§3` | `data/`, `sim/`, `render/`, `ui/` 모듈 구성 |
+| 물리 규칙 | `§4` | 4대 물질 상변화, 열역학·발효·산화, 5대 지표 자동 판정 |
+| 마일스톤 1 | `§5` | 1층 벽돌 창고 4대 설비 및 MVP 3종 검증 시나리오 |
+
+## 4. 모듈별 핵심 심볼 지도 (`rg` 부분 읽기용)
+- **`src/data/`:** `SUBSTANCES`, `FIXED_DT`, `calculateMetrics`, `evaluateSpirit`
+- **`src/sim/`:** `BreweryEngine`, `BURNER_POWER`, `applyHeat`, `stepStillPhaseChange`, `condenseVapor`, `transferLiquid`, `stepFermentationAndOxidation`
+- **`src/render/`:** `CanvasRenderer`, `ParticleSystem`
+- **`src/ui/`:** `ControlsUI`, `ResultModal`
+
+## 5. 설계 결정 로그 (Why / Rejected)
+- **Canvas 2D 렌더러 분리:** 추후 PixiJS 교체가 가능하도록 `CanvasRenderer`가 `SimState` 스냅샷만 단방향 구독 *(기각: 초기부터 PixiJS 도입 — 1층 MVP 단계에서 번들 크기·복잡도 과다)*
+- **열량 기반 `dT = dQ / C`:** 화덕은 열량 `dQ`만 가감해 내용물 감소 시 자연스러운 오버슈트 유도 *(기각: 목표 온도 고정 — 증류기 과열/탄맛 물리 재미 상실)*
+- **N:M 5대 지표 판정:** 실패작도 식초·주스·스모키 밀주·독주로 자동 판정 *(기각: 고정 레시피 매칭 — 비선형 샌드박스 조합 자유도 제한)*
+
+## 6. 현재 마일스톤
+- [x] Step 1: 순수 시뮬레이션 코어(`src/data/`, `src/sim/`) + MVP 3종 시나리오 검증 통과
+- [x] Step 2: 1층 벽돌 창고 2D Canvas 렌더링 + 모바일 가로 터치 UI + PWA 빌드
+- [ ] Step 3: 코어 게임 루프 기획 확정(`docs/BACKLOG.md` #1) 및 GitHub Pages 자동 배포

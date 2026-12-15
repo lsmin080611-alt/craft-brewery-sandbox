@@ -1,0 +1,17 @@
+{
+  "name": "Craft Brewery Sandbox",
+  "short_name": "BrewSandbox",
+  "description": "근현대 수제 양조장 물리·증류 샌드박스",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#1b1410",
+  "theme_color": "#b86b35",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
