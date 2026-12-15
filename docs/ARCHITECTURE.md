@@ -19,6 +19,7 @@
 - `src/ui/controls.ts`, `src/ui/resultModal.ts`, `src/style.css` — 모바일 터치 컨트롤 및 병입 결과 모달
 - `tests/scenarios.test.ts` — 물리 법칙 및 MVP 완료 조건 3종 시나리오 자동 검증
 - `scripts/verify.sh` — 테스트·타입체크·빌드·불변식·문서 예산 일괄 검증
+- `.github/workflows/deploy.yml` — `main`/`master` 푸시 시 테스트·빌드 후 GitHub Pages 자동 배포
 
 ## 3. `docs/SPEC.md` 섹션 인덱스 (부분 읽기용)
 *(위치 확인: `rg -n "^##" docs/SPEC.md`)*
@@ -45,4 +46,5 @@
 ## 6. 현재 마일스톤
 - [x] Step 1: 순수 시뮬레이션 코어(`src/data/`, `src/sim/`) + MVP 3종 시나리오 검증 통과
 - [x] Step 2: 1층 벽돌 창고 2D Canvas 렌더링 + 모바일 가로 터치 UI + PWA 빌드
-- [ ] Step 3: 코어 게임 루프 기획 확정(`docs/BACKLOG.md` #1) 및 GitHub Pages 자동 배포
+- [x] Step 2.5: GitHub Pages 자동 배포 워크플로(`.github/workflows/deploy.yml`) 구성
+- [ ] Step 3: 코어 게임 루프 기획 확정(`docs/BACKLOG.md` #1, 판매·경영형) 및 실기 플레이테스트
