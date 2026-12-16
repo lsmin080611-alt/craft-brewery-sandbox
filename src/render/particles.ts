@@ -1,4 +1,6 @@
+import { getTotalLiquidMass } from '../sim/thermodynamics.ts';
 import type { SimState } from '../sim/types.ts';
+import { STAGE_LAYOUT } from './stageLayout.ts';
 
 export type ParticleKind = 'bubble' | 'methanol' | 'ethanol' | 'scorch' | 'flame' | 'drip';
 
@@ -51,25 +53,36 @@ export class ParticleSystem {
     const stepDt = safeDt * Math.max(0.4, Math.min(speedMult, 2));
 
     if (!state.paused) {
-      // 1. CO2 bubbles in fermenter
-      if (state.telemetry.co2Rate > 0.01) {
+      const { fermenter: fermLayout, still: stillLayout, diverter: divLayout, condenser: condLayout, bottler: botLayout } = STAGE_LAYOUT;
+
+      // 1. CO2 bubbles inside fermenter liquid
+      const ferm = state.nodes.fermenter;
+      const fermMass = getTotalLiquidMass(ferm.liquid);
+      const fillRatio = Math.min(1, fermMass / ferm.capacity);
+      const liqH = 220 * fillRatio;
+      const liqBottom = fermLayout.y + fermLayout.h - 8;
+      const liqTop = liqBottom - liqH;
+
+      if (state.telemetry.co2Rate > 0.01 && liqH > 12) {
         this.spawnAccum.bubble += Math.min(28, 7 + state.telemetry.co2Rate * 32) * stepDt;
         while (this.spawnAccum.bubble >= 1) {
           this.spawnAccum.bubble -= 1;
+          const span = Math.max(10, Math.min(90, liqH - 12));
+          const spawnY = Math.max(liqTop + 8, liqBottom - 8 - Math.random() * span);
           this.spawn({
             kind: 'bubble',
-            x: 118 + Math.random() * 124,
-            y: 455 - Math.random() * 60,
+            x: fermLayout.x + 18 + Math.random() * (fermLayout.w - 36),
+            y: spawnY,
             vx: (Math.random() - 0.5) * 10,
-            vy: -38 - Math.random() * 25,
+            vy: -34 - Math.random() * 20,
             radius: 2.5 + Math.random() * 3.5,
             life: 0,
-            maxLife: 1.1 + Math.random() * 0.6,
+            maxLife: 0.9 + Math.random() * 0.5,
           });
         }
       }
 
-      // 2. Wood stove flames under copper still
+      // 2. Wood stove flames inside firebox under copper still
       const heat = state.nodes.still.heatLevel ?? 0;
       if (heat > 0) {
         this.spawnAccum.flame += (heat === 2 ? 26 : 12) * stepDt;
@@ -77,21 +90,21 @@ export class ParticleSystem {
           this.spawnAccum.flame -= 1;
           this.spawn({
             kind: 'flame',
-            x: 428 + Math.random() * 104,
-            y: 525 + Math.random() * 8,
-            vx: (Math.random() - 0.5) * 18,
-            vy: -(heat === 2 ? 68 : 42) - Math.random() * 24,
+            x: stillLayout.fireboxX + 10 + Math.random() * (stillLayout.fireboxW - 20),
+            y: stillLayout.fireboxY + stillLayout.fireboxH - 6,
+            vx: (Math.random() - 0.5) * 16,
+            vy: -(heat === 2 ? 52 : 34) - Math.random() * 18,
             radius: (heat === 2 ? 7 : 5) + Math.random() * 4,
             life: 0,
-            maxLife: heat === 2 ? 0.48 : 0.38,
+            maxLife: heat === 2 ? 0.44 : 0.34,
           });
         }
       }
 
-      // 3. Vapor particles at exhaust vent or condenser
+      // 3. Vapor particles at exhaust hood or condenser entry
       const isVent = state.diverter === 'vent';
-      const emitX = isVent ? 710 : 870;
-      const emitY = isVent ? 128 : 250;
+      const emitX = isVent ? divLayout.x : condLayout.cx;
+      const emitY = isVent ? 10 : condLayout.y + 10;
 
       if (state.telemetry.methanolVaporRate > 0.02) {
         this.spawnAccum.methanol += Math.min(20, 6 + state.telemetry.methanolVaporRate * 12) * stepDt;
@@ -99,13 +112,13 @@ export class ParticleSystem {
           this.spawnAccum.methanol -= 1;
           this.spawn({
             kind: 'methanol',
-            x: emitX + (Math.random() - 0.5) * 18,
+            x: emitX + (Math.random() - 0.5) * 20,
             y: emitY,
-            vx: (Math.random() - 0.5) * 22,
-            vy: isVent ? -42 - Math.random() * 25 : 14 + Math.random() * 10,
+            vx: (Math.random() - 0.5) * 20,
+            vy: isVent ? -42 - Math.random() * 22 : 16 + Math.random() * 10,
             radius: 5 + Math.random() * 6,
             life: 0,
-            maxLife: isVent ? 1.2 : 0.65,
+            maxLife: isVent ? 1.05 : 0.6,
           });
         }
       }
@@ -116,13 +129,13 @@ export class ParticleSystem {
           this.spawnAccum.ethanol -= 1;
           this.spawn({
             kind: 'ethanol',
-            x: emitX + (Math.random() - 0.5) * 18,
+            x: emitX + (Math.random() - 0.5) * 20,
             y: emitY,
-            vx: (Math.random() - 0.5) * 20,
-            vy: isVent ? -40 - Math.random() * 20 : 16 + Math.random() * 10,
+            vx: (Math.random() - 0.5) * 18,
+            vy: isVent ? -38 - Math.random() * 20 : 18 + Math.random() * 10,
             radius: 5 + Math.random() * 5,
             life: 0,
-            maxLife: isVent ? 1.15 : 0.65,
+            maxLife: isVent ? 1.0 : 0.6,
           });
         }
       }
@@ -133,31 +146,31 @@ export class ParticleSystem {
           this.spawnAccum.scorch -= 1;
           this.spawn({
             kind: 'scorch',
-            x: (isVent ? 710 : 480) + (Math.random() - 0.5) * 26,
-            y: isVent ? 125 : 220,
-            vx: (Math.random() - 0.5) * 24,
-            vy: -48 - Math.random() * 26,
+            x: (isVent ? divLayout.x : stillLayout.cx) + (Math.random() - 0.5) * 24,
+            y: isVent ? 10 : stillLayout.domeTopY,
+            vx: (Math.random() - 0.5) * 22,
+            vy: -44 - Math.random() * 22,
             radius: 7 + Math.random() * 7,
             life: 0,
-            maxLife: 1.35,
+            maxLife: 1.25,
           });
         }
       }
 
-      // 4. Condenser drips into bottler
+      // 4. Condenser drips from drain spout into bottle
       if (state.telemetry.condenseRate > 0.03) {
         this.spawnAccum.drip += Math.min(12, 3 + state.telemetry.condenseRate * 4) * stepDt;
         while (this.spawnAccum.drip >= 1) {
           this.spawnAccum.drip -= 1;
           this.spawn({
             kind: 'drip',
-            x: 1030 + (Math.random() - 0.5) * 6,
-            y: 365,
+            x: botLayout.cx + (Math.random() - 0.5) * 6,
+            y: botLayout.drainTopY,
             vx: 0,
-            vy: 95 + Math.random() * 30,
+            vy: 110 + Math.random() * 25,
             radius: 3.2,
             life: 0,
-            maxLife: 0.72,
+            maxLife: 0.68,
           });
         }
       }

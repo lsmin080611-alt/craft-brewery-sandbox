@@ -15,8 +15,8 @@
 - `src/sim/thermodynamics.ts` — `dT = dQ / C` 열량 전달, 85°C 탄맛 열화, 끓는점 상변화·응축·이송
 - `src/sim/fermentation.ts` — 12~32°C 발효·발효열, 25°C 이상 고온 스트레스, 뚜껑 개방 산화(식초)
 - `src/sim/engine.ts` — `BreweryEngine` 고정 틱 루프 및 화덕·밸브·병입 제어
-- `src/render/canvasRenderer.ts`, `src/render/stageHud.ts`, `src/render/particles.ts` — 1층 벽돌 창고 2D 렌더링, 선형 온도계/가이드 배너 및 파티클
-- `src/ui/controls.ts`, `src/ui/resultModal.ts`, `src/style.css` — 모바일 터치 컨트롤 및 병입 결과 모달
+- `src/render/canvasRenderer.ts`, `src/render/stageLayout.ts`, `src/render/stageHud.ts`, `src/render/particles.ts` — 풀스크린 벽돌 창고 2D 렌더링, 스테이지 좌표/터치 히트, 선형 온도계/가이드 및 파티클
+- `src/ui/controls.ts`, `src/ui/resultModal.ts`, `src/style.css` — 플로팅 상단 HUD·무스크롤 하단 독 및 2단 가로 결과 모달
 - `tests/scenarios.test.ts` — 물리 법칙 및 MVP 완료 조건 3종 시나리오 자동 검증
 - `scripts/verify.sh` — 테스트·타입체크·빌드·불변식·문서 예산 일괄 검증
 - `.github/workflows/deploy.yml` — `main`/`master` 푸시 시 테스트·빌드 후 GitHub Pages 자동 배포
@@ -36,7 +36,7 @@
 ## 4. 모듈별 핵심 심볼 지도 (`rg` 부분 읽기용)
 - **`src/data/`:** `SUBSTANCES`, `FIXED_DT`, `BOTTLE_VOLUME_ML`, `calcBottleCount`, `calculateMetrics`, `evaluateSpirit`
 - **`src/sim/`:** `BreweryEngine`, `BURNER_POWER`, `applyHeat`, `stepStillPhaseChange`, `condenseVapor`, `transferLiquid`, `stepFermentationAndOxidation`
-- **`src/render/`:** `CanvasRenderer`, `drawThermometer`, `drawProcessGuide`, `ParticleSystem`
+- **`src/render/`:** `CanvasRenderer`, `STAGE_LAYOUT`, `drawThermometer`, `getGuideMessage`, `ParticleSystem`
 - **`src/ui/`:** `ControlsUI`, `ResultModal`
 
 ## 5. 설계 결정 로그 (Why / Rejected)
@@ -52,4 +52,5 @@
 - [x] Step 2.5: GitHub Pages 자동 배포 워크플로(`.github/workflows/deploy.yml`) 구성
 - [x] Step 3: 코어 게임 루프 기획 확정(`docs/SPEC.md §6`) 및 1층 플레이테스트 UX 이슈 도출
 - [x] Step 4A: 1층 UX 가시성(공정 가이드·50mL 병 단위·설비 상태) 및 선형 온도계(`65/78/85°C`) 수정
+- [x] Step 4A.5: 모바일 가로 풀스크린 UI·플로팅 HUD·무스크롤 독·캔버스 직접 탭 개편
 - [ ] Step 4B: 마일스톤 2(코어 경영 루프 MVP) 구현

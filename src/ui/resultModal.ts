@@ -3,6 +3,8 @@ import type { SpiritResult } from '../data/spirits.ts';
 export class ResultModal {
   private root: HTMLElement;
   private onClose: () => void;
+  private keydownHandler: ((e: KeyboardEvent) => void) | null = null;
+  private backdropHandler: ((e: MouseEvent) => void) | null = null;
 
   constructor(root: HTMLElement, onClose: () => void) {
     this.root = root;
@@ -42,26 +44,62 @@ export class ResultModal {
           : `${result.volumeMl} mL · 시음용 병입 완료`;
 
     this.root.innerHTML = `
-      <div class="modal-card" role="dialog" aria-modal="true">
-        <div class="modal-badge">${badgeText}</div>
-        <h2 class="modal-title">${result.name}</h2>
-        <p class="modal-comment">"${result.comment}"</p>
-        <div class="metrics-list">${barsHtml}</div>
-        <button type="button" class="btn btn-primary modal-close-btn">계속 양조하기</button>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-spirit-title">
+        <div class="modal-grid">
+          <div class="modal-summary">
+            <div>
+              <div class="modal-badge">${badgeText}</div>
+              <h2 class="modal-title" id="modal-spirit-title">${result.name}</h2>
+              <p class="modal-comment">"${result.comment}"</p>
+            </div>
+            <button type="button" class="btn btn-primary modal-close-btn">계속 양조하기</button>
+          </div>
+          <div class="modal-metrics">
+            <div class="metrics-list">${barsHtml}</div>
+          </div>
+        </div>
       </div>
     `;
 
     this.root.classList.remove('hidden');
     this.root.setAttribute('aria-hidden', 'false');
 
-    const closeBtn = this.root.querySelector<HTMLButtonElement>('.modal-close-btn');
-    closeBtn?.addEventListener('click', () => {
+    const close = (): void => {
       this.hide();
       this.onClose();
-    });
+    };
+
+    const closeBtn = this.root.querySelector<HTMLButtonElement>('.modal-close-btn');
+    closeBtn?.addEventListener('click', close);
+
+    this.detachListeners();
+    this.backdropHandler = (e: MouseEvent) => {
+      if (e.target === this.root) {
+        close();
+      }
+    };
+    this.keydownHandler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        close();
+      }
+    };
+    this.root.addEventListener('click', this.backdropHandler);
+    window.addEventListener('keydown', this.keydownHandler);
+  }
+
+  private detachListeners(): void {
+    if (this.backdropHandler) {
+      this.root.removeEventListener('click', this.backdropHandler);
+      this.backdropHandler = null;
+    }
+    if (this.keydownHandler) {
+      window.removeEventListener('keydown', this.keydownHandler);
+      this.keydownHandler = null;
+    }
   }
 
   hide(): void {
+    this.detachListeners();
     this.root.classList.add('hidden');
     this.root.setAttribute('aria-hidden', 'true');
   }
