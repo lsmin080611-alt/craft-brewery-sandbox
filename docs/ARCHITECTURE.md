@@ -10,14 +10,18 @@
 ## 2. 디렉터리 & 모듈 구조
 - `src/main.ts` — 진입점, `requestAnimationFrame` 루프 및 엔진·렌더러·UI 연결
 - `src/data/substances.ts` — 4대 물질 물리 상수(물, 에탄올, 메탄올, 당분·풍미) 및 `FIXED_DT`
-- `src/data/spirits.ts` — 5대 지표 계산 및 N:M 주류 자동 명명·평가
+- `src/data/spirits.ts` — 5대 지표 계산, N:M 주류 자동 명명, `D~S` 품질 등급 및 기준 단가
+- `src/data/catalog.ts` — 순수 물리 영구 블록 카탈로그(포트·비용) 및 경제 상수
 - `src/sim/types.ts` — `LiquidMix`, `VesselNode`, `VaporStream`, `SimState` 타입
 - `src/sim/thermodynamics.ts` — `dT = dQ / C` 열량 전달, 85°C 탄맛 열화, 끓는점 상변화·응축·이송
 - `src/sim/fermentation.ts` — 12~32°C 발효·발효열, 25°C 이상 고온 스트레스, 뚜껑 개방 산화(식초)
-- `src/sim/engine.ts` — `BreweryEngine` 고정 틱 루프 및 화덕·밸브·병입 제어
+- `src/sim/environment.ts` — 칸별 열 확산(상향 부력)·독가스/환기·단열 차단 시뮬레이션
+- `src/sim/economy.ts` — 저장고(`★ 잠금`), 재고 주도 소매/원탭 흥정/VIP 프리미엄, 임대료·평판
+- `src/sim/engine.ts` — 1층 레거시 `BreweryEngine` 고정 틱 루프 (MVP 3종 테스트 기준)
+- `src/sim/gridEngine.ts` — `GridBreweryEngine` (`4×2→6×2` 그리드·A안 다중 2탭 배관·환경·경제 통합)
 - `src/render/canvasRenderer.ts`, `src/render/stageLayout.ts`, `src/render/stageHud.ts`, `src/render/particles.ts` — 풀스크린 벽돌 창고 2D 렌더링, 스테이지 좌표/터치 히트, 선형 온도계/가이드 및 파티클
 - `src/ui/controls.ts`, `src/ui/resultModal.ts`, `src/style.css` — 플로팅 상단 HUD·무스크롤 하단 독 및 2단 가로 결과 모달
-- `tests/scenarios.test.ts` — 물리 법칙 및 MVP 완료 조건 3종 시나리오 자동 검증
+- `tests/scenarios.test.ts`, `tests/gridAndEconomy.test.ts` — MVP 3종 및 그리드·환경·배관·경제 검증
 - `scripts/verify.sh` — 테스트·타입체크·빌드·불변식·문서 예산 일괄 검증
 - `.github/workflows/deploy.yml` — `main`/`master` 푸시 시 테스트·빌드 후 GitHub Pages 자동 배포
 
@@ -34,8 +38,8 @@
 | 코어 루프·확장 | `§6` | Schedule I형 경영 루프, 재고 주도 판매, 창발적 공장, 원료 곡선, 마일스톤 2~4 |
 
 ## 4. 모듈별 핵심 심볼 지도 (`rg` 부분 읽기용)
-- **`src/data/`:** `SUBSTANCES`, `FIXED_DT`, `BOTTLE_VOLUME_ML`, `calcBottleCount`, `calculateMetrics`, `evaluateSpirit`
-- **`src/sim/`:** `BreweryEngine`, `BURNER_POWER`, `applyHeat`, `stepStillPhaseChange`, `condenseVapor`, `transferLiquid`, `stepFermentationAndOxidation`
+- **`src/data/`:** `SUBSTANCES`, `FIXED_DT`, `BLOCK_CATALOG`, `BOTTLE_VOLUME_ML`, `calculateMetrics`, `evaluateSpirit`
+- **`src/sim/`:** `BreweryEngine`, `GridBreweryEngine`, `stepEnvironment`, `stepStillPhaseChange`, `stepFermentationAndOxidation`, `generateDailyOffers`, `acceptOffer`, `haggleOffer`
 - **`src/render/`:** `CanvasRenderer`, `STAGE_LAYOUT`, `drawThermometer`, `getGuideMessage`, `ParticleSystem`
 - **`src/ui/`:** `ControlsUI`, `ResultModal`
 
@@ -53,4 +57,6 @@
 - [x] Step 3: 코어 게임 루프 기획 확정(`docs/SPEC.md §6`) 및 1층 플레이테스트 UX 이슈 도출
 - [x] Step 4A: 1층 UX 가시성(공정 가이드·50mL 병 단위·설비 상태) 및 선형 온도계(`65/78/85°C`) 수정
 - [x] Step 4A.5: 모바일 가로 풀스크린 UI·플로팅 HUD·무스크롤 독·캔버스 직접 탭 개편
-- [ ] Step 4B: 마일스톤 2(`1F 4×2→6×2` 그리드·환경 퍼즐·2탭 오토 파이프·단품 해금·`D~B` 천장·저장고/소매/VIP) 구현
+- [x] Step 4B-1: 순수 물리 블록·그리드·환경·2탭 배관·`D~S` 등급·저장고/소매/VIP 코어 + 테스트
+- [ ] Step 4B-2: `1F 4×2→6×2` 그리드 2D 렌더러·오토 파이프 시각화·열/독가스 오버레이·배치/연결 터치
+- [ ] Step 4B-3: 경영 HUD·단품 상점·저장고(`★ 잠금`)·원탭 흥정/VIP 거래 UI 연결
