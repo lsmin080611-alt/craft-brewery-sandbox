@@ -19,8 +19,8 @@
 - `src/sim/economy.ts` — 저장고(`★ 잠금`), 재고 주도 소매/원탭 흥정/VIP 프리미엄, 임대료·평판
 - `src/sim/engine.ts` — 1층 레거시 `BreweryEngine` 고정 틱 루프 (MVP 3종 테스트 기준)
 - `src/sim/gridEngine.ts` — `GridBreweryEngine` (`4×2→6×2` 그리드·A안 다중 2탭 배관·환경·경제 통합)
-- `src/render/canvasRenderer.ts`, `src/render/stageLayout.ts`, `src/render/stageHud.ts`, `src/render/particles.ts` — 풀스크린 벽돌 창고 2D 렌더링, 스테이지 좌표/터치 히트, 선형 온도계/가이드 및 파티클
-- `src/ui/controls.ts`, `src/ui/resultModal.ts`, `src/style.css` — 플로팅 상단 HUD·무스크롤 하단 독 및 2단 가로 결과 모달
+- `src/render/gridRenderer.ts`, `src/render/canvasRenderer.ts`, `src/render/stageLayout.ts`, `src/render/stageHud.ts`, `src/render/particles.ts` — `4×2→6×2` 그리드 2D 렌더링(열/독가스·오토 파이프·9종 블록) 및 레거시 스테이지 렌더러
+- `src/ui/gridControls.ts`, `src/ui/controls.ts`, `src/ui/resultModal.ts`, `src/style.css` — 경영 HUD·단품 상점·저장고(`★ 잠금`)/소매/VIP 드로어 및 결과 모달
 - `tests/scenarios.test.ts`, `tests/gridAndEconomy.test.ts` — MVP 3종 및 그리드·환경·배관·경제 검증
 - `scripts/verify.sh` — 테스트·타입체크·빌드·불변식·문서 예산 일괄 검증
 - `.github/workflows/deploy.yml` — `main`/`master` 푸시 시 테스트·빌드 후 GitHub Pages 자동 배포
@@ -40,8 +40,8 @@
 ## 4. 모듈별 핵심 심볼 지도 (`rg` 부분 읽기용)
 - **`src/data/`:** `SUBSTANCES`, `FIXED_DT`, `BLOCK_CATALOG`, `BOTTLE_VOLUME_ML`, `calculateMetrics`, `evaluateSpirit`
 - **`src/sim/`:** `BreweryEngine`, `GridBreweryEngine`, `stepEnvironment`, `stepStillPhaseChange`, `stepFermentationAndOxidation`, `generateDailyOffers`, `acceptOffer`, `haggleOffer`
-- **`src/render/`:** `CanvasRenderer`, `STAGE_LAYOUT`, `drawThermometer`, `getGuideMessage`, `ParticleSystem`
-- **`src/ui/`:** `ControlsUI`, `ResultModal`
+- **`src/render/`:** `GridCanvasRenderer`, `CanvasRenderer`, `STAGE_LAYOUT`, `drawThermometer`, `getGuideMessage`, `ParticleSystem`
+- **`src/ui/`:** `GridControlsUI`, `ControlsUI`, `ResultModal`
 
 ## 5. 설계 결정 로그 (Why / Rejected)
 - **Canvas 2D 렌더러 분리:** 추후 PixiJS 교체가 가능하도록 `CanvasRenderer`가 `SimState` 스냅샷만 단방향 구독 *(기각: 초기부터 PixiJS 도입 — 1층 MVP 단계에서 번들 크기·복잡도 과다)*
@@ -58,5 +58,5 @@
 - [x] Step 4A: 1층 UX 가시성(공정 가이드·50mL 병 단위·설비 상태) 및 선형 온도계(`65/78/85°C`) 수정
 - [x] Step 4A.5: 모바일 가로 풀스크린 UI·플로팅 HUD·무스크롤 독·캔버스 직접 탭 개편
 - [x] Step 4B-1: 순수 물리 블록·그리드·환경·2탭 배관·`D~S` 등급·저장고/소매/VIP 코어 + 테스트
-- [ ] Step 4B-2: `1F 4×2→6×2` 그리드 2D 렌더러·오토 파이프 시각화·열/독가스 오버레이·배치/연결 터치
-- [ ] Step 4B-3: 경영 HUD·단품 상점·저장고(`★ 잠금`)·원탭 흥정/VIP 거래 UI 연결
+- [x] Step 4B-2: `1F 4×2→6×2` 그리드 2D 렌더러·오토 파이프 시각화·열/독가스 오버레이·배치/연결 터치
+- [x] Step 4B-3: 경영 HUD·단품 상점·저장고(`★ 잠금`)·원탭 흥정/VIP 거래 UI 연결

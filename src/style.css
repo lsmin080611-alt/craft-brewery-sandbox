@@ -657,4 +657,514 @@ body {
     padding: 2px 5px;
     font-size: 0.66rem;
   }
+
+  .hide-narrow {
+    display: none;
+  }
 }
+
+/* ===== Grid Factory & Management UI ===== */
+.hud-stats {
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 3px 10px;
+}
+
+.stat-item {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.stat-day {
+  color: #e2e8f0;
+}
+
+.stat-cash {
+  color: #fde68a;
+}
+
+.stat-rent {
+  color: #fca5a5;
+}
+
+.stat-rep {
+  color: #93c5fd;
+}
+
+.stat-sep {
+  width: 1px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+#bottom-controls {
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.sub-bar {
+  pointer-events: auto;
+  max-width: calc(100vw - 16px);
+  padding: 4px 8px;
+  border-radius: 12px;
+  background: rgba(20, 14, 11, 0.90);
+  border: 1px solid rgba(217, 152, 88, 0.42);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+}
+
+.sub-bar.hidden {
+  display: none;
+}
+
+.sub-shop-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.sub-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.sub-inline,
+.sub-scroll {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.sub-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+
+.sub-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.sub-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #fde68a;
+  padding-right: 4px;
+}
+
+.sub-stat {
+  font-size: 0.72rem;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.sub-btn {
+  min-height: 29px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.sub-sep {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+}
+
+.price-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #fde68a;
+  font-size: 0.68rem;
+}
+
+.btn-expand {
+  border-color: rgba(56, 189, 248, 0.65);
+  background: rgba(12, 44, 68, 0.85);
+}
+
+.btn-danger-btn {
+  border-color: rgba(248, 113, 113, 0.7);
+  background: rgba(127, 29, 29, 0.8);
+  color: #fee2e2;
+}
+
+.grid-dock {
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+}
+
+.dock-mode-btn {
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+}
+
+.dock-divider-sm {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Grade pills */
+.modal-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.modal-badge-row .modal-badge {
+  margin-bottom: 0;
+}
+
+.modal-price-note {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: #fde68a;
+}
+
+.grade-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.grade-S {
+  background: linear-gradient(180deg, #facc15, #ca8a04);
+  color: #140e0b;
+}
+
+.grade-A {
+  background: rgba(56, 189, 248, 0.25);
+  border: 1px solid #38bdf8;
+  color: #bae6fd;
+}
+
+.grade-B {
+  background: rgba(34, 197, 94, 0.25);
+  border: 1px solid #4ade80;
+  color: #bbf7d0;
+}
+
+.grade-C {
+  background: rgba(245, 158, 11, 0.22);
+  border: 1px solid #f59e0b;
+  color: #fde68a;
+}
+
+.grade-D {
+  background: rgba(239, 68, 68, 0.25);
+  border: 1px solid #f87171;
+  color: #fecaca;
+}
+
+/* Cellar & Sales Drawer */
+.drawer-card {
+  width: min(760px, calc(100vw - 24px));
+  height: min(350px, calc(100dvh - 20px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #201510;
+  border: 2px solid var(--copper);
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78);
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.drawer-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.drawer-title-row h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: #fff7ed;
+  white-space: nowrap;
+}
+
+.drawer-sub {
+  font-size: 0.74rem;
+  color: #fde68a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+
+.drawer-toast {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.drawer-toast.tone-ok {
+  background: rgba(22, 163, 74, 0.28);
+  color: #bbf7d0;
+  border: 1px solid #4ade80;
+}
+
+.drawer-toast.tone-bad {
+  background: rgba(220, 38, 38, 0.28);
+  color: #fecaca;
+  border: 1px solid #f87171;
+}
+
+.drawer-toast.tone-info {
+  background: rgba(56, 189, 248, 0.2);
+  color: #bae6fd;
+  border: 1px solid #38bdf8;
+}
+
+.drawer-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  gap: 12px;
+}
+
+.drawer-col {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.col-title {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.drawer-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 2px;
+}
+
+.drawer-empty {
+  padding: 18px 12px;
+  border-radius: 10px;
+  border: 1px dashed rgba(199, 136, 82, 0.35);
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.cellar-card,
+.offer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(14, 10, 8, 0.65);
+  border: 1px solid rgba(199, 136, 82, 0.3);
+}
+
+.cellar-card.is-locked {
+  border-color: rgba(250, 204, 21, 0.65);
+}
+
+.offer-card.is-vip {
+  background: rgba(48, 34, 12, 0.72);
+  border-color: rgba(250, 204, 21, 0.72);
+}
+
+.cellar-top,
+.offer-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.batch-name-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: #fff7ed;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.edit-glyph {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.rename-row {
+  flex: 1 1 auto;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rename-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: #140e0b;
+  border: 1px solid var(--copper-bright);
+  color: #fff7ed;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 0.74rem;
+}
+
+.cellar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.meta-toxic {
+  color: #86efac;
+}
+
+.btn-xs {
+  min-height: 25px;
+  padding: 2px 7px;
+  font-size: 0.7rem;
+  border-radius: 7px;
+}
+
+.lock-btn.is-locked {
+  background: rgba(202, 138, 4, 0.3);
+  border-color: #facc15;
+  color: #fef08a;
+}
+
+.cust-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+.cust-vip {
+  background: #facc15;
+  color: #140e0b;
+}
+
+.cust-chef {
+  background: rgba(234, 179, 8, 0.24);
+  color: #fef08a;
+  border: 1px solid #eab308;
+}
+
+.cust-shady {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+  border: 1px solid #22c55e;
+}
+
+.cust-regular {
+  background: rgba(148, 163, 184, 0.2);
+  color: #e2e8f0;
+}
+
+.offer-name {
+  flex: 1 1 auto;
+  font-size: 0.8rem;
+  color: #fff7ed;
+}
+
+.offer-price {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #fde68a;
+}
+
+.offer-req {
+  font-size: 0.73rem;
+  color: #e2e8f0;
+}
+
+.offer-comment {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.offer-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.btn-haggle {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #bae6fd;
+}
+
+.bankrupt-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+@media (max-width: 900px), (max-height: 450px) {
+  .stat-item {
+    font-size: 0.68rem;
+  }
+
+  .hud-stats {
+    gap: 4px;
+    padding: 2px 7px;
+  }
+
+  .dock-mode-btn {
+    min-height: 31px;
+    padding: 3px 9px;
+    font-size: 0.72rem;
+  }
+}
+

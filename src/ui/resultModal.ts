@@ -40,17 +40,31 @@ export class ResultModal {
       result.category === 'empty'
         ? `${result.volumeMl} mL`
         : result.bottleCount > 0
-          ? `${result.volumeMl} mL · ${result.bottleCount}병 병입 완료`
-          : `${result.volumeMl} mL · 시음용 병입 완료`;
+          ? `${result.volumeMl} mL · ${result.bottleCount}병`
+          : `${result.volumeMl} mL · 시음용 1병`;
+
+    const gradeHtml =
+      result.category === 'empty'
+        ? ''
+        : `<span class="grade-pill grade-${result.grade}">${result.grade}급</span>`;
+
+    const priceNoteHtml =
+      result.category === 'empty'
+        ? ''
+        : `<p class="modal-price-note">기준가 <strong>${result.basePricePerBottle}G/병</strong> · 저장고에 보관되었습니다</p>`;
 
     this.root.innerHTML = `
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-spirit-title">
         <div class="modal-grid">
           <div class="modal-summary">
             <div>
-              <div class="modal-badge">${badgeText}</div>
+              <div class="modal-badge-row">
+                ${gradeHtml}
+                <span class="modal-badge">${badgeText}</span>
+              </div>
               <h2 class="modal-title" id="modal-spirit-title">${result.name}</h2>
               <p class="modal-comment">"${result.comment}"</p>
+              ${priceNoteHtml}
             </div>
             <button type="button" class="btn btn-primary modal-close-btn">계속 양조하기</button>
           </div>
